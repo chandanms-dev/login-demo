@@ -15,7 +15,12 @@
       "Bash(gh pr view*)",
       "Bash(gh pr checks*)",
       "Bash(gh run view*)",
-      "Bash(gh run list*)"
+      "Bash(gh run list*)",
+      "Bash(dotnet build backend/LoginDemo.slnx*)",
+      "Bash(dotnet test backend/LoginDemo.slnx*)",
+      "Bash(npm --prefix frontend run build*)",
+      "Bash(npm --prefix frontend test*)",
+      "Bash(npm --prefix frontend run lint*)"
     ],
     "ask": [
       "Bash(git push*)",

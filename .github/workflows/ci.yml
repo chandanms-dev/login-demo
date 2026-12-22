@@ -53,9 +53,13 @@ jobs:
       # ---- LANGUAGE SETUP (filled by /constitution) ----
       # One official setup action per language in the stack (a monorepo may
       # need two, e.g. actions/setup-dotnet and actions/setup-node).
-      # - uses: actions/setup-<language>@vN
-      #   with:
-      #     <language>-version: "<version from the constitution>"
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
       # ---- end LANGUAGE SETUP ----
 
       - name: Install dependencies
