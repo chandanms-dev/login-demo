@@ -1,0 +1,50 @@
+{
+  "_help": "Fill these in during /constitution. Hooks, scripts, skills and CI read them; nothing else hardcodes a command. commands.setup installs dependencies on a fresh checkout (CI runs it first). format_file is one command with {file}, or a list of {\"match\": [globs], \"command\": \"... {file}\"} rules for a repo with several languages. test_commands lists extra test commands the test-writer may run (e.g. one package's tests). migrations_dir and dockerfiles may be one path or a list. Leave a command empty if the project has none yet.",
+  "commands": {
+    "setup": "",
+    "build": "",
+    "test": "",
+    "lint": "",
+    "format": "",
+    "run": "",
+    "e2e": "",
+    "migrate_dry_run": ""
+  },
+  "format_file": "",
+  "test_commands": [],
+  "test_timeout_seconds": 600,
+  "main_branch": "main",
+  "migrations_dir": "migrations",
+  "dockerfiles": [
+    "Dockerfile"
+  ],
+  "protected_paths": [
+    "*production*",
+    "*.prod.*"
+  ],
+  "test_patterns": [
+    "tests/**",
+    "test/**",
+    "e2e/**",
+    "**/tests/**",
+    "**/test/**",
+    "**/e2e/**",
+    "**/__tests__/**",
+    "**/*_test.*",
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/test_*.py",
+    "**/*Tests/**",
+    "**/*.Tests/**"
+  ],
+  "ungated_paths": [
+    "docs/**",
+    "*.md",
+    ".claude/**",
+    ".sdlc/**",
+    ".github/**",
+    ".gitignore",
+    ".env.example"
+  ],
+  "anki_deck": ""
+}

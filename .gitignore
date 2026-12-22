@@ -1,0 +1,14 @@
+# Secrets: never committed
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Personal Claude Code settings for this project
+.claude/settings.local.json
+
+# Hook state (local only)
+.sdlc/.state/
+__pycache__/

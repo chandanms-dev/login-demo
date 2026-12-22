@@ -1,0 +1,95 @@
+# Language-agnostic CI. Commands come from .sdlc/project.json, so this file
+# never names a language. /constitution fills the LANGUAGE SETUP block with
+# the stack's official setup action (e.g. actions/setup-go, setup-dotnet).
+#
+# Pinning: actions are pinned to major versions. Before the repo is public,
+# pin them to full commit SHAs and the Semgrep image to a digest (OpenSSF).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Requirements check
+        run: |
+          if ls docs/requirements/*.md >/dev/null 2>&1; then
+            python3 .sdlc/scripts/check_requirements.py
+          else
+            echo "No requirements yet."
+          fi
+
+      - name: Commit message check
+        if: github.event_name == 'pull_request'
+        run: python3 .sdlc/scripts/check_commits.py "${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+
+      - name: Learning cards are valid
+        run: python3 .sdlc/scripts/make_cards.py --check
+
+      # ---- LANGUAGE SETUP (filled by /constitution) ----
+      # One official setup action per language in the stack (a monorepo may
+      # need two, e.g. actions/setup-dotnet and actions/setup-node).
+      # - uses: actions/setup-<language>@vN
+      #   with:
+      #     <language>-version: "<version from the constitution>"
+      # ---- end LANGUAGE SETUP ----
+
+      - name: Install dependencies
+        run: bash .github/run-command.sh setup
+
+      - name: Lint
+        run: bash .github/run-command.sh lint
+
+      - name: Build
+        run: bash .github/run-command.sh build
+
+      - name: Tests (unit, integration, architecture)
+        run: bash .github/run-command.sh test
+
+      - name: End-to-end tests
+        run: bash .github/run-command.sh e2e
+
+  security-scan:
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - name: Semgrep
+        run: semgrep scan --config p/default --error
+
+  dependency-review:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high

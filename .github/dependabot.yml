@@ -1,0 +1,16 @@
+# Weekly dependency update PRs. /constitution adds the stack's ecosystem
+# (e.g. gomod, nuget, npm, pip) as a second entry.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    commit-message:
+      prefix: "ci"
+  # - package-ecosystem: "<ecosystem>"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #   commit-message:
+  #     prefix: "build"
