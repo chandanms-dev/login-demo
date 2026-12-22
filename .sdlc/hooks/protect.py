@@ -60,6 +60,7 @@ SECRET_IN_COMMAND = re.compile(
 def is_secret(rel: str) -> bool:
     if not rel:
         return False
+    rel = rel.replace("\\", "/")  # Windows separators count the same
     if matches_any(rel, SECRET_ALLOWED, ignore_case=True):
         return False
     return matches_any(rel, SECRET_PATTERNS, ignore_case=True)
@@ -80,6 +81,13 @@ def check_file_tool(root: Path, event: dict, config: dict) -> None:
     for raw in tool_paths(event):
         rel = rel_path(root, raw)
         if not rel:
+            # Outside the project (e.g. ~/.ssh/id_rsa), or a path the project root
+            # can't be matched against (Git Bash /e/... vs Windows E:\...). Secret
+            # rules still apply, judged on the path as given.
+            outside = raw.replace("\\", "/").lstrip("/")
+            if is_secret(outside):
+                block(f"Access to secret file '{raw}' is blocked. Secrets are never "
+                      "read, printed or edited, inside or outside the project.")
             if tool in EDIT_TOOLS:
                 block(f"Editing outside the project is blocked: {raw}")
             continue
