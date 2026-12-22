@@ -1,22 +1,29 @@
 {
   "_help": "Fill these in during /constitution. Hooks, scripts, skills and CI read them; nothing else hardcodes a command. commands.setup installs dependencies on a fresh checkout (CI runs it first). format_file is one command with {file}, or a list of {\"match\": [globs], \"command\": \"... {file}\"} rules for a repo with several languages. test_commands lists extra test commands the test-writer may run (e.g. one package's tests). migrations_dir and dockerfiles may be one path or a list. Leave a command empty if the project has none yet.",
   "commands": {
-    "setup": "",
-    "build": "",
-    "test": "",
-    "lint": "",
+    "setup": "dotnet tool restore && dotnet restore backend/LoginDemo.slnx --locked-mode && npm --prefix frontend ci",
+    "build": "dotnet build backend/LoginDemo.slnx && npm --prefix frontend run build",
+    "test": "dotnet test backend/LoginDemo.slnx && npm --prefix frontend test",
+    "lint": "dotnet build backend/LoginDemo.slnx -warnaserror && npm --prefix frontend run lint",
     "format": "",
-    "run": "",
-    "e2e": "",
-    "migrate_dry_run": ""
+    "run": "dotnet run --project backend/src/Api",
+    "e2e": "npm --prefix frontend run e2e",
+    "migrate_dry_run": "dotnet tool restore && dotnet ef migrations script --idempotent --project backend/src/Api"
   },
-  "format_file": "",
-  "test_commands": [],
+  "format_file": [
+    {"match": ["**/*.cs"], "command": "dotnet format backend/LoginDemo.slnx --include {file}"},
+    {"match": ["frontend/**"], "command": "npm --prefix frontend exec -- prettier --write {file}"}
+  ],
+  "test_commands": [
+    "dotnet test backend/LoginDemo.slnx",
+    "npm --prefix frontend test"
+  ],
   "test_timeout_seconds": 600,
   "main_branch": "main",
-  "migrations_dir": "migrations",
+  "migrations_dir": "backend/src/Api/Migrations",
   "dockerfiles": [
-    "Dockerfile"
+    "backend/Dockerfile",
+    "frontend/Dockerfile"
   ],
   "protected_paths": [
     "*production*",

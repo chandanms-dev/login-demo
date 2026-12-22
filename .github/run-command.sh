@@ -8,5 +8,10 @@ if [ -z "$cmd" ]; then
   echo "::notice::commands.$name is empty in .sdlc/project.json; skipped."
   exit 0
 fi
+# Planning PRs merge before any code exists (docs/process/ship-standard.md).
+if [ ! -d backend ] && [ ! -d frontend ]; then
+  echo "::notice::no backend/ or frontend/ folder yet; commands.$name skipped."
+  exit 0
+fi
 echo "+ $cmd"
 bash -c "$cmd"
